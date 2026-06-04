@@ -1,0 +1,16 @@
+{
+  "short_name": "AquaSense",
+  "name": "AquaSense Smart Aquarium Dashboard",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3004/3004319.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/index.html?id=AQ001",
+  "background_color": "#0a192f",
+  "theme-color": "#0a192f",
+  "display": "standalone",
+  "orientation": "portrait"
+}

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AquaSense Dashboard</title>
+  
+  <meta name="theme-color" content="#0a192f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3004/3004319.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="app-container">
+    
+    <header class="main-header glass">
+      <div class="brand-wrapper">
+        <div class="logo-icon-container">
+          <i class="fa-solid degrad-text fa-fish-fins"></i>
+        </div>
+        <div class="brand-details">
+          <h1>AquaSense</h1>
+          <div class="device-meta">
+            <span class="device-tag">ID: <b id="txt-device-id">---</b></span>
+            <span class="role-badge" id="badge-role"><i class="fa-solid fa-eye"></i> Viewer</span>
+          </div>
+        </div>
+      </div>
+      <div class="status-wrapper">
+        <div id="status-indicator" class="status-indicator offline">
+          <span class="pulse-dot"></span>
+          <span id="txt-status">Offline</span>
+        </div>
+        <div class="timestamp-block">
+          <span class="label">Last Update</span>
+          <span id="txt-last-update" class="value">--:--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      
+      <section class="metrics-row">
+        <div class="card glass metric-card animate-fade-in">
+          <div class="icon-box cyan"><i class="fa-solid fa-temperature-three-quarters"></i></div>
+          <div class="metric-data">
+            <p class="metric-label">Suhu Lingkungan</p>
+            <h2 class="metric-value"><span id="metric-temp">--</span><span class="unit">°C</span></h2>
+          </div>
+        </div>
+        
+        <div class="card glass metric-card animate-fade-in">
+          <div class="icon-box blue"><i class="fa-solid fa-droplet"></i></div>
+          <div class="metric-data">
+            <p class="metric-label">Kelembaban</p>
+            <h2 class="metric-value"><span id="metric-hum">--</span><span class="unit">%</span></h2>
+          </div>
+        </div>
+
+        <div class="card glass metric-card animate-fade-in">
+          <div class="icon-box amber"><i class="fa-solid fa-sun"></i></div>
+          <div class="metric-data">
+            <p class="metric-label">Intensitas Cahaya</p>
+            <h2 class="metric-value"><span id="metric-light">--</span><span class="unit">lx</span></h2>
+          </div>
+        </div>
+      </section>
+
+      <section class="card glass aquarium-viewport-card">
+        <div class="viewport-header">
+          <h3><i class="fa-solid fa-water"></i> Live Visualizer</h3>
+          <span id="feeder-status-badge" class="badge-status">Siap</span>
+        </div>
+        <div class="aquarium-aquascape" id="aquarium-display">
+          <canvas id="bubble-canvas"></canvas>
+          <div class="water-overlay"></div>
+          
+          <div class="svg-fish-container" id="swimming-fish">
+            <svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10,30 Q30,5 65,30 Q30,55 10,30 Z" fill="url(#fish-grad)" />
+              <path d="M65,30 L90,12 L80,30 L90,48 Z" fill="url(#fish-grad-tail)" />
+              <circle cx="25" cy="25" r="2.5" fill="#ffffff" />
+              <circle cx="25.5" cy="25" r="1" fill="#000000" />
+              <path d="M40,32 Q45,38 52,32" stroke="#ffffff" stroke-width="1" fill="none" opacity="0.6"/>
+              <defs>
+                <linearGradient id="fish-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#00f2fe" />
+                  <stop offset="100%" stop-color="#4facfe" />
+                </linearGradient>
+                <linearGradient id="fish-grad-tail" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#4facfe" />
+                  <stop offset="100%" stop-color="#0066ff" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          
+          <div class="feeding-notice" id="feed-overlay-text">FEEDING IN PROGRESS</div>
+        </div>
+        
+        <div class="action-footer admin-only hidden">
+          <button id="btn-feed-now" class="btn-primary-glow btn-large">
+            <i class="fa-solid fa-fish"></i> <span>Feed Now</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="control-split-grid">
+        
+        <div class="card glass control-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Penjadwalan & Waktu</h3>
+          </div>
+          <div class="countdown-display">
+            <span class="cd-title">Makan Berikutnya Dalam</span>
+            <div id="txt-countdown" class="cd-timer">--:--:--</div>
+          </div>
+          <div class="schedule-list-group">
+            <div class="sched-item">
+              <span><i class="fa-solid fa-cloud-sun text-cyan"></i> Pagi</span>
+              <input type="time" id="input-sched-1" disabled>
+            </div>
+            <div class="sched-item">
+              <span><i class="fa-solid fa-cloud-moon text-blue"></i> Sore</span>
+              <input type="time" id="input-sched-2" disabled>
+            </div>
+          </div>
+          <button id="btn-save-schedule" class="btn-secondary btn-full admin-only hidden" disabled>
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Jadwal
+          </button>
+        </div>
+
+        <div class="card glass control-card" id="card-lighting">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-lightbulb"></i> Sistem Pencahayaan</h3>
+            <span id="txt-lamp-status-tag" class="status-pill status-off">OFF</span>
+          </div>
+          <div class="control-row">
+            <label class="input-label">Mode Kontrol</label>
+            <div class="toggle-switch-group">
+              <button id="btn-mode-auto" class="switch-tab active" disabled>AUTO</button>
+              <button id="btn-mode-manual" class="switch-tab" disabled>MANUAL</button>
+            </div>
+          </div>
+          
+          <div id="container-auto-light" class="contextual-panel">
+            <div class="slider-header">
+              <label class="input-label">Batas Threshold Gelap</label>
+              <span id="txt-threshold-val" class="bold text-cyan">2000</span>
+            </div>
+            <input type="range" id="input-threshold" class="modern-slider" min="0" max="4095" step="50" disabled>
+            <p class="input-caption">Lampu menyala jika intensitas melampaui nilai batas.</p>
+          </div>
+
+          <div id="container-manual-light" class="contextual-panel hidden">
+            <label class="input-label">Sakelar Manual</label>
+            <div class="toggle-switch-container">
+              <button id="btn-lamp-toggle" class="btn-toggle-switch status-off" disabled>
+                <i class="fa-solid fa-power-off"></i> <span>Turn ON</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="analytics-layout">
+        
+        <div class="card glass chart-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-chart-line text-cyan"></i> Analisis Sensor Kontinu (5 Menit)</h3>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="historyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card glass table-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-clock-rotate-left text-blue"></i> Log Riwayat Pemberian Pakan</h3>
+          </div>
+          <div class="table-container">
+            <table class="premium-table">
+              <thead>
+                <tr>
+                  <th>Waktu Selesai</th>
+                  <th>Mekanisme Aktivasi</th>
+                </tr>
+              </thead>
+              <tbody id="table-feed-logs">
+                <tr>
+                  <td colspan="2" class="text-center text-muted">Memuat rekaman data...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>&copy; 2026 AquaSense IoT Ecosystem &bull; Terhubung Jarak Jauh via Web Dashboard</p>
+    </footer>
+
+  </div>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/realtime.js"></script>
+  <script src="js/feeding.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/schedule.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+/* Fish Wave Locomotion Translation Path */
+.svg-fish-container {
+  position: absolute;
+  top: 40%;
+  left: -100px;
+  width: 75px;
+  height: auto;
+  transform: translateY(-50%);
+  z-index: 5;
+  animation: swimHorizontal 14s linear infinite;
+  transition: animation-duration 0.5s ease;
+}
+
+/* Fish Tail Wag Wave Function Animation */
+.svg-fish-container svg path:nth-child(2) {
+  transform-origin: 65px 30px;
+  animation: tailWag 0.25s ease-in-out infinite alternate;
+}
+
+@keyframes swimHorizontal {
+  0% {
+    left: -100px;
+    transform: translateY(-50%) scaleY(1);
+  }
+  48% {
+    transform: translateY(-30%) scaleX(1);
+  }
+  50% {
+    left: calc(100% + 20px);
+    transform: translateY(-30%) scaleX(-1); /* Turn around */
+  }
+  52% {
+    transform: translateY(-60%) scaleX(-1);
+  }
+  98% {
+    transform: translateY(-40%) scaleX(-1);
+  }
+  100% {
+    left: -100px;
+    transform: translateY(-50%) scaleX(1);
+  }
+}
+
+@keyframes tailWag {
+  0% { transform: rotate(-6deg); }
+  100% { transform: rotate(6deg); }
+}
+
+/* Fast Feeding Override State triggers */
+.aquarium-aquascape.feeding-active .svg-fish-container {
+  animation-duration: 4s !important; /* Move much faster */
+}
+
+/* Lighting Realtime Glow States */
+.lamp-glow-active {
+  box-shadow: 0 0 30px rgba(0, 242, 254, 0.25), inset 0 0 15px rgba(0, 242, 254, 0.1);
+  border: 1px solid rgba(0, 242, 254, 0.5) !important;
+}
+
+.status-pill { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+.status-pill.status-on { background: rgba(0, 230, 118, 0.2); color: var(--status-online); box-shadow: 0 0 10px rgba(0, 230, 118, 0.3); }
+.status-pill.status-off { background: rgba(255, 23, 68, 0.2); color: var(--status-offline); }
+
+/* Feeding Text Notification Trigger */
+.feeding-notice {
+  position: absolute;
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-weight: 800; font-size: 1rem; color: var(--color-primary);
+  letter-spacing: 2px; text-shadow: 0 0 8px var(--color-primary);
+  display: none; z-index: 10; pointer-events: none;
+}
+.aquarium-aquascape.feeding-active .feeding-notice {
+  display: block;
+  animation: pulseText 1s ease-in-out infinite;
+}
+
+@keyframes pulseText { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }

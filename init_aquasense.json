@@ -1,0 +1,28 @@
+{
+  "aquariums": {
+    "AQ001": {
+      "control": {
+        "feed_now": false,
+        "feeder_status": false,
+        "lamp_mode": "AUTO",
+        "lamp_manual_state": false,
+        "lamp_status": false,
+        "light_threshold": 2000
+      },
+      "meta": {
+        "last_feeding": "07:00",
+        "last_update": 1717513800,
+        "online": true
+      },
+      "schedule": {
+        "feed_time_1": "07:00",
+        "feed_time_2": "17:00"
+      },
+      "sensors": {
+        "humidity": 75,
+        "light_intensity": 1500,
+        "temperature": 28
+      }
+    }
+  }
+}
